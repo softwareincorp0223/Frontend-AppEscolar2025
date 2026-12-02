@@ -385,7 +385,7 @@ export const handleSaveTarea = async (values, editingTarea = null) => {
       sid_materia: values.materia_tarea,
       instrucciones_tarea: values.instrucciones,
       sid_instituto,
-      fecha_creacion: new Date().toISOString(),
+      fecha_creacion: new Date().toLocaleString("sv-SE", { timeZone: "America/Mexico_City" }).replace(" ", "T"),
     };
 
     if (editingTarea) {
