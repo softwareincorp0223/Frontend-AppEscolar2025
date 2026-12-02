@@ -17,6 +17,7 @@ export default defineConfig({
         recuperarPassword: resolve(__dirname, 'src/pages/recuperar-password/index.html'),
         home: resolve(__dirname, 'src/pages/home/index.html'),
         materias: resolve(__dirname, 'src/pages/materias/index.html'),
+        padres: resolve(__dirname, 'src/pages/padres/index.html'),
       }
     }
   }
