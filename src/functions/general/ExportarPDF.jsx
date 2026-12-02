@@ -1,50 +1,34 @@
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
-import QRCode from "qrcode";
 import logo from "../../assets/logo_fondo.png";
 import { convertirLogoABase64 } from "./Functions";
 
-pdfMake.vfs = pdfFonts.vfs || pdfFonts;
+pdfMake.vfs = pdfFonts.vfs;
 
-export const exportarPDF = async (nombreArchivo, encabezados, datos, { campoQR } = {}) => {
+export const exportarPDF = async (nombreArchivo, encabezados, datos) => {
   const logoBase64 = await convertirLogoABase64(logo);
   const hoy = new Date();
   const fecha = `${hoy.getDate()}${hoy.getMonth() + 1}${hoy.getFullYear()}`;
 
   // Crear tarjetas
-  const tarjetas = await Promise.all(datos.map(async (item) => {
-    const stack = encabezados.map((key) => ({
+  const tarjetas = datos.map((item) => ({
+    stack: encabezados.map((key) => ({
       text: `${key}: ${item[key.toLowerCase()] ?? ""}`,
       margin: [0, 2, 0, 2],
       fontSize: 11,
-    }));
-
-    if (campoQR) {
-      stack.push(item[campoQR] ? {
-        image: await QRCode.toDataURL(item[campoQR], {
-          errorCorrectionLevel: "H",
-          margin: 4,
-          width: 440,
-        }),
-        fit: [110, 110],
-        margin: [0, 8, 0, 4],
-      } : {
-        text: "QR no disponible",
-        fontSize: 10,
-        margin: [0, 8, 0, 4],
-      });
-    }
-
-    return { stack, width: "50%", margin: [5, 5] };
+    })),
+    margin: [0, 0, 0, 10],
+    padding: 10,
+    border: [true, true, true, true],
+    fillColor: "#f4f4f4",
   }));
 
-  // Mantener cada fila completa para no separar los datos de su QR.
+  // Dividir tarjetas en columnas (2 o 3 por fila)
   const columnas = [];
-  const columnasPorFila = 2;
+  const columnasPorFila = 2; // Cambia a 3 si quieres
   for (let i = 0; i < tarjetas.length; i += columnasPorFila) {
     columnas.push({
-      unbreakable: true,
-      columns: tarjetas.slice(i, i + columnasPorFila),
+      columns: tarjetas.slice(i, i + columnasPorFila).map((t) => ({ stack: t.stack, margin: [5, 5] })),
     });
   }
 

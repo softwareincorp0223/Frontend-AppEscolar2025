@@ -10,10 +10,9 @@ import {
   handleDelete,
   handleSave,
   handleDeleteVarios,
+  descargarQRsPadres,
 } from "../../functions/PadresActions";
 import { exportarExcel } from "../../functions/general/ExportarExcel";
-import { exportarPDF } from "../../functions/general/ExportarPDF";
-import { showAlert } from "../../functions/general/Alerts";
 import PadreDetails from "../../components/details/PadresDetails";
 import Modal from "../../components/Modal";
 
@@ -46,21 +45,8 @@ export default function Padres() {
     exportarExcel("PadresInstituto", encabezados, padres);
   };
 
-  const botonPDF = async () => {
-    if (!padres.length) {
-      showAlert("error", "No hay padres para exportar");
-      return;
-    }
-
-    try {
-      const encabezados = ["Nombre", "Apellido", "Correo"];
-      await exportarPDF("PadresInstituto", encabezados, padres, {
-        campoQR: "codigo_qr",
-      });
-    } catch (error) {
-      console.error(error);
-      showAlert("error", "No se pudo generar el PDF de padres");
-    }
+  const botonPDF = () => {
+    descargarQRsPadres(padres);
   };
 
   const subirDatos = () => {

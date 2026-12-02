@@ -1,4 +1,7 @@
 import { showAlert } from "./general/Alerts";
+import pdfMake from "pdfmake/build/pdfmake";
+import pdfFonts from "pdfmake/build/vfs_fonts";
+import QRCode from "qrcode";
 import {
   InstitutoData,
   InstitutoDataAdd,
@@ -7,6 +10,73 @@ import {
 } from "./general/DataActions";
 import { generarCodigoQR } from "./general/Functions";
 import {phpRequest} from "./general/PhpDataActions";
+
+pdfMake.vfs = pdfFonts.vfs || pdfFonts;
+
+export const descargarQRsPadres = async (padres) => {
+  try {
+    if (!padres.length) {
+      showAlert("error", "No hay padres para generar QRs");
+      return;
+    }
+
+    const padresConQR = await Promise.all(
+      padres.map(async (padre) => {
+        if (!padre.codigo_qr) {
+          throw new Error(
+            `No se pudo obtener el código QR de ${padre.nombre || "un padre"}`,
+          );
+        }
+
+        return {
+          ...padre,
+          qrImagen: await QRCode.toDataURL(padre.codigo_qr, {
+            errorCorrectionLevel: "H",
+            margin: 4,
+            width: 1040,
+          }),
+        };
+      }),
+    );
+
+    const hoy = new Date();
+    const fecha = `${hoy.getDate()}${hoy.getMonth() + 1}${hoy.getFullYear()}`;
+
+    const content = padresConQR.map((padre, index) => ({
+      stack: [
+        {
+          text: `${padre.nombre ?? ""} ${padre.apellido ?? ""}`.trim() || "Sin nombre",
+          alignment: "center",
+          bold: true,
+          fontSize: 24,
+          margin: [0, 40, 0, 20],
+        },
+        {
+          text: `Correo: ${padre.correo || "Sin correo"}`,
+          alignment: "center",
+          fontSize: 16,
+          margin: [0, 0, 0, 35],
+        },
+        {
+          image: padre.qrImagen,
+          width: 260,
+          alignment: "center",
+        },
+      ],
+      pageBreak: index < padresConQR.length - 1 ? "after" : undefined,
+    }));
+
+    const docDefinition = {
+      pageSize: "A4",
+      pageMargins: [40, 60, 40, 60],
+      content,
+    };
+
+    pdfMake.createPdf(docDefinition).download(`QRs_Padres_${fecha}.pdf`);
+  } catch (error) {
+    showAlert("error", error.message || "Error al generar PDF de QRs de padres");
+  }
+};
 
 export const obtenerPadres = async (setPadres) => {
   try {
